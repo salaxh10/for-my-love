@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Hello Kitty Valentine 💖</title>
+  <!-- qrcode-generator library (lightweight, creates QR as base64 image) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #ffd9e6;  /* soft pink */
+      font-family: 'Comic Neue', 'Segoe UI', cursive, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 10px;
+    }
+
+    /* main container */
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 240, 245, 0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 60px 60px 40px 40px;
+      box-shadow: 0 20px 35px rgba(255, 105, 180, 0.3);
+      border: 4px solid white;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Hello Kitty decorative ears */
+    .container::before {
+      content: "🐱🎀";
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      font-size: 3rem;
+      opacity: 0.3;
+      transform: rotate(-10deg);
+      z-index: 0;
+    }
+
+    .container::after {
+      content: "🌸";
+      position: absolute;
+      bottom: 5px;
+      right: 10px;
+      font-size: 3rem;
+      opacity: 0.2;
+      z-index: 0;
+    }
+
+    .page {
+      padding: 30px 20px 35px;
+      position: relative;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #b34180;
+      font-weight: bold;
+      text-shadow: 3px 3px 0 #ffb6c1;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin: 15px 0 10px;
+    }
+
+    /* question page specific */
+    .kitty-face {
+      font-size: 5rem;
+      text-align: center;
+      line-height: 1.2;
+      filter: drop-shadow(0 8px 6px #fba0c0);
+      margin: 5px 0;
+    }
+
+    .question {
+      background: white;
+      border-radius: 80px 80px 30px 30px;
+      padding: 25px 15px;
+      margin: 15px 0 25px;
+      border: 5px dotted #ff98b9;
+      box-shadow: inset 0 0 0 5px #ffe4ec;
+    }
+
+    .button-container {
+      position: relative;
+      min-height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .btn {
+      border: none;
+      background: #ffb3c6;
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+      padding: 15px 35px;
+      border-radius: 50px;
+      box-shadow: 0 7px 0 #e28b9f, 0 10px 15px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: 0.08s linear;
+      font-family: inherit;
+      border: 3px solid white;
+      letter-spacing: 2px;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #e28b9f;
+    }
+
+    .btn-yes {
+      background: #ff8cb0;
+      box-shadow: 0 7px 0 #ce6f8f;
+    }
+
+    .btn-no {
+      background: #c9a9ff;
+      box-shadow: 0 7px 0 #9f7fd4;
+      position: static; /* changes to absolute when moving */
+      z-index: 10;
+    }
+
+    .btn-no.moving {
+      position: absolute;
+      transition: left 0.2s ease, top 0.2s ease;
+    }
+
+    /* message page */
+    .message-bubble {
+      background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="40" height="40"><circle cx="30" cy="30" r="8" fill="%23ffb7c5"/><circle cx="70" cy="30" r="8" fill="%23ffb7c5"/><path d="M30 60 Q50 80 70 60" stroke="%23ffb7c5" stroke-width="6" fill="none"/></svg>') repeat 0 0;
+      background-size: 35px;
+      border-radius: 70px 70px 70px 20px;
+      padding: 25px;
+      border: 7px solid #ffb0c3;
+      font-size: 1.5rem;
+      text-align: center;
+      color: #b3306b;
+      margin: 20px 0;
+      box-shadow: 0 15px 0 #ffc1d2;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .widget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 25px 0 15px;
+    }
+
+    .widget {
+      background: #fff0f7;
+      border-radius: 40px 40px 20px 20px;
+      padding: 15px 8px;
+      border: 4px solid white;
+      box-shadow: 0 8px 0 #fbb0c0;
+      text-align: center;
+    }
+
+    .widget h3 {
+      color: #b34478;
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* memory game */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      justify-items: center;
+      margin: 5px 0;
+    }
+
+    .card {
+      background: #ffc0d9;
+      width: 70px;
+      height: 70px;
+      border-radius: 30px 30px 15px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      box-shadow: 0 5px 0 #d38ea8;
+      border: 3px solid white;
+      cursor: pointer;
+      transition: 0.1s;
+      color: #b34180;
+    }
+
+    .card.flipped {
+      background: #ffe7f0;
+      box-shadow: 0 2px 0 #d38ea8;
+      transform: scale(0.98);
+    }
+
+    .card.matched {
+      background: #fee1b5;
+      box-shadow: 0 5px 0 #e2b486;
+      cursor: default;
+      filter: drop-shadow(0 0 6px gold);
+    }
+
+    /* love meter */
+    .love-meter {
+      background: #ffe2ee;
+      border-radius: 50px;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    .love-number {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #ff4080;
+      text-shadow: 3px 3px #ffb6c1;
+    }
+
+    .btn-small {
+      background: #ff99bb;
+      border: none;
+      color: white;
+      font-size: 1.3rem;
+      padding: 8px 15px;
+      border-radius: 40px;
+      box-shadow: 0 5px 0 #b3637e;
+      margin: 6px 0;
+      font-weight: bold;
+      border: 2px solid white;
+      width: 90%;
+    }
+
+    .qr-area {
+      grid-column: span 2;
+      background: #ffe5f1;
+      border-radius: 50px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 4px dashed #ffb0d0;
+    }
+
+    .qr-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 30px;
+      background: white;
+      padding: 8px;
+      box-shadow: 0 8px 0 #eeb6c9;
+      margin: 5px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+    }
+
+    .footer-text {
+      color: #b34478;
+      font-size: 1rem;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* mobile optimization */
+    @media (max-width: 450px) {
+      h1 { font-size: 1.8rem; }
+      .btn { font-size: 1.8rem; padding: 12px 25px; }
+      .widget-grid { gap: 8px; }
+      .card { width: 65px; height: 65px; font-size: 2.3rem; }
+      .love-number { font-size: 2.5rem; }
+    }
+
+    /* floating hearts animation */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .heart {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.6;
+      animation: float 6s infinite ease-in-out;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+  </style>
+  <!-- cute font from google -->
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- floating hearts background (just for charm) -->
+  <div class="hearts-bg" id="hearts-bg"></div>
+
+  <div class="container">
+    <!-- Question page -->
+    <div id="question-page" class="page">
+      <div class="kitty-face">🐱🎀✨</div>
+      <div class="question">
+        <h1>will you be my Valentine?</h1>
+        <p style="text-align:center; font-size:1.7rem; color:#b34180;">💝💗💝</p>
+      </div>
+      <div id="button-container" class="button-container">
+        <button id="yes-btn" class="btn btn-yes">YES 💖</button>
+        <button id="no-btn" class="btn btn-no">no 💔</button>
+      </div>
+      <div style="text-align:center; margin-top:10px; color:#d86f9c;">(don't even try to click no 😽)</div>
+    </div>
+
+    <!-- Message page (hidden initially) -->
+    <div id="message-page" class="page hidden">
+      <h2>💞 ˗ˋˏ ♡ ˎˊ˗ 💞</h2>
+      <div class="message-bubble">
+        Happy Valentine's Day to the love of my life 💖.<br>
+        You're my sunshine, my happy place, and my forever crush.<br>
+        Can't wait to make more memories with you! 😘
+      </div>
+
+      <!-- widgets + games grid -->
+      <div class="widget-grid">
+        <!-- Memory match game -->
+        <div class="widget">
+          <h3>🐱 match kitty <span style="font-size:1rem;">(flip)</span></h3>
+          <div class="game-grid" id="memory-game">
+            <!-- js will fill 4 cards -->
+          </div>
+          <button class="btn-small" id="reset-game" style="margin-top:10px;">🔄 new game</button>
+        </div>
+
+        <!-- Love meter -->
+        <div class="widget">
+          <h3>💗 love meter</h3>
+          <div class="love-meter">
+            <span class="love-number" id="love-percent">100%</span>
+          </div>
+          <button class="btn-small" id="love-btn">💘 check</button>
+          <p style="font-size:1rem; margin-top:5px;">we're over 90% always!</p>
+        </div>
+
+        <!-- QR code area + extra cuteness (spans both columns) -->
+        <div class="qr-area">
+          <h3>🌸 scan for love 🌸</h3>
+          <div id="qr-container" class="qr-img">
+            <!-- QR will be inserted via js (qrcode-generator) -->
+          </div>
+          <p style="font-size:1.1rem;">📱 share this page!</p>
+          <!-- tiny widget: kiss counter ;) -->
+          <div style="display: flex; gap: 10px; justify-content: center; margin: 8px 0;">
+            <span>😽</span><span>💋</span><span>😸</span>
+          </div>
+          <button id="hug-btn" class="btn-small" style="background:#f9acbc;">send hug 🤗</button>
+        </div>
+      </div>
+      <div class="footer-text">🐾 hello kitty approves 💖🐾</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ----- floating hearts background (just for fun) -----
+      function createHearts() {
+        const bg = document.getElementById('hearts-bg');
+        for (let i = 0; i < 15; i++) {
+          let heart = document.createElement('div');
+          heart.className = 'heart';
+          heart.innerHTML = ['💖','💗','🌸','🐱','🎀','💞'][Math.floor(Math.random() * 6)];
+          heart.style.left = Math.random() * 100 + '%';
+          heart.style.animationDelay = Math.random() * 5 + 's';
+          heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+          bg.appendChild(heart);
+        }
+      }
+      createHearts();
+
+      // ----- page elements -----
+      const questionPage = document.getElementById('question-page');
+      const messagePage = document.getElementById('message-page');
+      const yesBtn = document.getElementById('yes-btn');
+      const noBtn = document.getElementById('no-btn');
+      const btnContainer = document.getElementById('button-container');
+
+      // No button move logic
+      let noMoving = false;
+      noBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        // make it absolute if not already
+        if (!noBtn.classList.contains('moving')) {
+          noBtn.classList.add('moving');
+        }
+        moveNoButton();
+      });
+
+      function moveNoButton() {
+        const containerRect = btnContainer.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // ensure button stays inside container
+        let maxLeft = containerRect.width - btnRect.width;
+        let maxTop = containerRect.height - btnRect.height;
+
+        // boundaries (positive values)
+        if (maxLeft < 0) maxLeft = 0;
+        if (maxTop < 0) maxTop = 0;
+
+        let randomLeft = Math.random() * maxLeft;
+        let randomTop = Math.random() * maxTop;
+
+        noBtn.style.left = randomLeft + 'px';
+        noBtn.style.top = randomTop + 'px';
+      }
+
+      // on window resize, keep no button within (if moving)
+      window.addEventListener('resize', function() {
+        if (noBtn.classList.contains('moving') && !questionPage.classList.contains('hidden')) {
+          moveNoButton();
+        }
+      });
+
+      // Yes button : switch to message page
+      yesBtn.addEventListener('click', function() {
+        questionPage.classList.add('hidden');
+        messagePage.classList.remove('hidden');
+      });
+
+      // ---------- MEMORY GAME ----------
+      const gameGrid = document.getElementById('memory-game');
+      const resetBtn = document.getElementById('reset-game');
+      let cards = [];
+      const cardValues = ['🐱', '💖', '🐱', '💖']; // two pairs
+      let flippedCards = [];
+      let locked = false;
+      let matchedPairs = 0;
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function initGame() {
+        gameGrid.innerHTML = '';
+        matchedPairs = 0;
+        flippedCards = [];
+        locked = false;
+        const shuffled = shuffleArray([...cardValues]);
+        cards = shuffled.map((value, index) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.value = value;
+          card.dataset.index = index;
+          card.dataset.matched = 'false';
+          card.textContent = '❓'; // back side
+          card.addEventListener('click', onCardClick);
+          gameGrid.appendChild(card);
+          return card;
+        });
+      }
+
+      function onCardClick(e) {
+        const card = e.currentTarget;
+        if (locked) return;
+        if (card.classList.contains('matched')) return;
+        if (flippedCards.length === 2) return;
+        if (flippedCards.includes(card)) return; // already flipped same
+
+        // flip
+        card.textContent = card.dataset.value;
+        card.classList.add('flipped');
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+          locked = true;
+          const card1 = flippedCards[0];
+          const card2 = flippedCards[1];
+
+          if (card1.dataset.value === card2.dataset.value) {
+            // match
+            card1.classList.add('matched');
+            card2.classList.add('matched');
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            card1.dataset.matched = 'true';
+            card2.dataset.matched = 'true';
+            matchedPairs++;
+            flippedCards = [];
+            locked = false;
+          } else {
+            // no match: flip back after delay
+            setTimeout(() => {
+              card1.textContent = '❓';
+              card2.textContent = '❓';
+              card1.classList.remove('flipped');
+              card2.classList.remove('flipped');
+              flippedCards = [];
+              locked = false;
+            }, 600);
+          }
+        }
+      }
+
+      resetBtn.addEventListener('click', initGame);
+
+      // ---------- LOVE METER ----------
+      const lovePercent = document.getElementById('love-percent');
+      document.getElementById('love-btn').addEventListener('click', function() {
+        let random = Math.floor(Math.random() * 11) + 90; // 90-100
+        lovePercent.textContent = random + '%';
+      });
+
+      // ---------- HUG BUTTON (extra cute) ----------
+      document.getElementById('hug-btn').addEventListener('click', function() {
+        alert('🤗 *sending you the warmest Hello Kitty hug!* 💕');
+      });
+
+      // ---------- QR CODE using qrcode-generator (reliable, no external image loading) ----------
+      function generateQR() {
+        const qrContainer = document.getElementById('qr-container');
+        if (!qrContainer) return;
+        qrContainer.innerHTML = ''; // clear any previous content
+
+        // Ensure the library is loaded
+        if (typeof qrcode === 'undefined') {
+          qrContainer.innerHTML = '<p style="color:red;">QR library failed to load. But you are loved! 💖</p>';
+          return;
+        }
+
+        try {
+          // Create QR code for current page URL
+          const qr = qrcode(0, 'M'); // type 0 (auto), error correction M
+          qr.addData(window.location.href);
+          qr.make();
+
+          // Create an image tag with base64 data
+          // size parameter = cell size in pixels (4 gives a 116x116 image approx)
+          const imgTagString = qr.createImgTag(4, 0); // margin 0
+          // insert as HTML
+          qrContainer.innerHTML = imgTagString;
+
+          // Optional: style the image (already fits via CSS)
+          const img = qrContainer.querySelector('img');
+          if (img) {
+            img.alt = 'QR code to this Valentine';
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.borderRadius = '20px';
+          }
+        } catch (e) {
+          qrContainer.innerHTML = '<p>😿 QR error, but still yours 💕</p>';
+          console.warn('QR generation failed', e);
+        }
+      }
+
+      // Call QR generation when page loads (and also when message page becomes visible, but it's fine)
+      generateQR();
+
+      // start memory game on load
+      initGame();
+
+      // extra: reposition no button on orientation change
+      window.addEventListener('orientationchange', function() {
+        if (noBtn.classList.contains('moving') && !questionPage.classList.contains('hidden')) {
+          setTimeout(moveNoButton, 100);
+        }
+      });
+
+      // Fix for touch devices: avoid accidental zoom when double tapping buttons
+      const allButtons = document.querySelectorAll('.btn, .btn-small');
+      allButtons.forEach(btn => {
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault(); // prevents double-tap zoom but doesn't break click
+        }, { passive: false });
+      });
+
+      // Ensure button container is relative for absolute positioning
+      btnContainer.style.position = 'relative';
+
+    })();
+  </script>
+</body>
+</html>
